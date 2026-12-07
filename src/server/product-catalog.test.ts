@@ -38,4 +38,34 @@ describe("listProducts", () => {
     expect(result.total).toBe(0);
     expect(result.products).toEqual([]);
   });
+
+  it("combines search, category, price bounds, and ascending sort", () => {
+    const result = listProducts({
+      search: "o",
+      category: "Home",
+      minPrice: 50,
+      maxPrice: 80,
+      sort: "price-asc",
+    });
+
+    expect(result.products.map((product) => product.name)).toEqual([
+      "Form Stoneware Vase",
+      "Cloud Knit Throw",
+    ]);
+  });
+
+  it("combines search, category, price bounds, and descending sort", () => {
+    const result = listProducts({
+      search: "o",
+      category: "Home",
+      minPrice: 50,
+      maxPrice: 80,
+      sort: "price-desc",
+    });
+
+    expect(result.products.map((product) => product.name)).toEqual([
+      "Cloud Knit Throw",
+      "Form Stoneware Vase",
+    ]);
+  });
 });

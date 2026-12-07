@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
+import { getProductAvailability } from "@/lib/product-availability";
 import { getProduct } from "@/lib/product-service";
 
 type ProductDetailsProps = {
@@ -73,7 +74,7 @@ export default function ProductDetails({ id }: ProductDetailsProps) {
   }
 
   const product = productQuery.data;
-  const inStock = product.stockQuantity > 0;
+  const availability = getProductAvailability(product.stockQuantity);
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-6xl px-4 py-6 sm:px-7 sm:py-10">
@@ -110,12 +111,16 @@ export default function ProductDetails({ id }: ProductDetailsProps) {
           <div className="mt-7 border-y border-[#e7e5df] py-4">
             <p
               className={`text-sm font-medium ${
-                inStock ? "text-[#3d5947]" : "text-[#9b6254]"
+                availability.status === "in-stock"
+                  ? "text-[#3d5947]"
+                  : availability.status === "out-of-stock"
+                    ? "text-[#9b6254]"
+                    : "text-[#7b6742]"
               }`}
             >
-              {inStock
-                ? `In stock · ${product.stockQuantity} available`
-                : "Currently out of stock"}
+              {availability.status === "in-stock"
+                ? `In stock · ${availability.label}`
+                : availability.label}
             </p>
           </div>
           <p className="mt-5 text-xs leading-5 text-[#898b84]">

@@ -6,6 +6,8 @@ type ProductFiltersProps = {
   category: ProductCategory | "";
   minPrice: string;
   maxPrice: string;
+  minPriceError?: string;
+  maxPriceError?: string;
   sort: "featured" | "price-asc" | "price-desc";
   hasActiveFilters: boolean;
   onSearchChange: (value: string) => void;
@@ -25,6 +27,8 @@ export default function ProductFilters({
   category,
   minPrice,
   maxPrice,
+  minPriceError,
+  maxPriceError,
   sort,
   hasActiveFilters,
   onSearchChange,
@@ -81,17 +85,25 @@ export default function ProductFilters({
               $
             </span>
             <input
-              type="number"
+              type="text"
               aria-label="Minimum price"
-              min="0"
-              step="1"
               inputMode="decimal"
+              aria-invalid={Boolean(minPriceError)}
+              aria-describedby={minPriceError ? "minimum-price-error" : undefined}
               placeholder="Any"
               value={minPrice}
               onChange={(event) => onMinPriceChange(event.target.value)}
-              className={`${controlClass} pl-7`}
+              className={`${controlClass} pl-7 ${minPriceError ? "border-[#b96b5d]" : ""}`}
             />
           </span>
+          {minPriceError && (
+            <span
+              id="minimum-price-error"
+              className="mt-1 block text-xs font-normal text-[#9b5147]"
+            >
+              {minPriceError}
+            </span>
+          )}
         </label>
 
         <label className="text-xs font-semibold tracking-wide text-[#555951]">
@@ -101,17 +113,25 @@ export default function ProductFilters({
               $
             </span>
             <input
-              type="number"
+              type="text"
               aria-label="Maximum price"
-              min="0"
-              step="1"
               inputMode="decimal"
+              aria-invalid={Boolean(maxPriceError)}
+              aria-describedby={maxPriceError ? "maximum-price-error" : undefined}
               placeholder="Any"
               value={maxPrice}
               onChange={(event) => onMaxPriceChange(event.target.value)}
-              className={`${controlClass} pl-7`}
+              className={`${controlClass} pl-7 ${maxPriceError ? "border-[#b96b5d]" : ""}`}
             />
           </span>
+          {maxPriceError && (
+            <span
+              id="maximum-price-error"
+              className="mt-1 block text-xs font-normal text-[#9b5147]"
+            >
+              {maxPriceError}
+            </span>
+          )}
         </label>
 
         <label className="text-xs font-semibold tracking-wide text-[#555951]">

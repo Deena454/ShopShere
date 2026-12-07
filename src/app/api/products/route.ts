@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { parsePriceInput } from "@/lib/price-input";
 import { listProducts } from "@/server/product-catalog";
 import {
   PRODUCT_CATEGORIES,
@@ -15,26 +16,10 @@ function isProductSort(value: string): value is ProductSort {
   return value === "price-asc" || value === "price-desc";
 }
 
-function readPrice(
-  value: string | null,
-  label: string,
-): { value?: number; error?: string } {
-  if (value === null || value.trim() === "") {
-    return {};
-  }
-
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed < 0) {
-    return { error: `${label} must be a non-negative number.` };
-  }
-
-  return { value: parsed };
-}
-
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-  const minPriceResult = readPrice(params.get("minPrice"), "minPrice");
-  const maxPriceResult = readPrice(params.get("maxPrice"), "maxPrice");
+  const minPriceResult = parsePriceInput(params.get("minPrice") ?? "", "minPrice");
+  const maxPriceResult = parsePriceInput(params.get("maxPrice") ?? "", "maxPrice");
 
   if (minPriceResult.error || maxPriceResult.error) {
     return NextResponse.json(

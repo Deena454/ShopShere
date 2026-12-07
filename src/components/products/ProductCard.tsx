@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getProductAvailability } from "@/lib/product-availability";
 import type { Product } from "@/types/product";
 
 type ProductCardProps = {
@@ -11,7 +12,7 @@ export default function ProductCard({
   product,
   eager = false,
 }: ProductCardProps) {
-  const inStock = product.stockQuantity > 0;
+  const availability = getProductAvailability(product.stockQuantity);
 
   return (
     <article className="group min-w-0">
@@ -31,12 +32,18 @@ export default function ProductCard({
           />
           <span
             className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide ${
-              inStock
+              availability.status === "in-stock"
                 ? "bg-white/90 text-[#3d5947]"
-                : "bg-[#292b28]/85 text-white"
+                : availability.status === "out-of-stock"
+                  ? "bg-[#292b28]/85 text-white"
+                  : "bg-[#fff8e9]/95 text-[#7b6742]"
             }`}
           >
-            {inStock ? "IN STOCK" : "SOLD OUT"}
+            {availability.status === "in-stock"
+              ? "IN STOCK"
+              : availability.status === "out-of-stock"
+                ? "SOLD OUT"
+                : "AVAILABILITY UNKNOWN"}
           </span>
         </div>
         <div className="flex items-start justify-between gap-3 pt-4">
@@ -48,9 +55,7 @@ export default function ProductCard({
               {product.name}
             </h2>
             <p className="mt-1 text-xs text-[#777a72]">
-              {inStock
-                ? `${product.stockQuantity} available`
-                : "Currently unavailable"}
+              {availability.label}
             </p>
           </div>
           <span className="shrink-0 pt-4 text-sm font-semibold text-[#252823]">

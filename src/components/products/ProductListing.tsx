@@ -7,18 +7,11 @@ import ProductFilters from "@/components/products/ProductFilters";
 import ProductGrid from "@/components/products/ProductGrid";
 import ProductGridSkeleton from "@/components/products/ProductGridSkeleton";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { parsePriceInput } from "@/lib/price-input";
 import { getProducts } from "@/lib/product-service";
 import type { ProductCategory, ProductFilters as ProductQueryFilters } from "@/types/product";
 
 type SortChoice = "featured" | "price-asc" | "price-desc";
-
-function parsePrice(value: string) {
-  if (!value.trim()) {
-    return undefined;
-  }
-  const price = Number(value);
-  return Number.isFinite(price) && price >= 0 ? price : undefined;
-}
 
 export default function ProductListing() {
   const [search, setSearch] = useState("");
@@ -30,10 +23,14 @@ export default function ProductListing() {
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
   const debouncedMinPrice = useDebouncedValue(minPriceInput, 300);
   const debouncedMaxPrice = useDebouncedValue(maxPriceInput, 300);
-  const minPrice = parsePrice(debouncedMinPrice);
-  const maxPrice = parsePrice(debouncedMaxPrice);
+  const minPriceResult = parsePriceInput(debouncedMinPrice, "Minimum price");
+  const maxPriceResult = parsePriceInput(debouncedMaxPrice, "Maximum price");
+  const minPrice = minPriceResult.value;
+  const maxPrice = maxPriceResult.value;
   const invalidPriceRange =
     minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice;
+  const hasInvalidPrice =
+    Boolean(minPriceResult.error || maxPriceResult.error) || invalidPriceRange;
 
   const filters = useMemo<ProductQueryFilters>(
     () => ({
@@ -49,7 +46,7 @@ export default function ProductListing() {
   const productsQuery = useQuery({
     queryKey: ["products", filters],
     queryFn: () => getProducts(filters),
-    enabled: !invalidPriceRange,
+    enabled: !hasInvalidPrice,
   });
 
   const hasActiveFilters = Boolean(
@@ -125,6 +122,8 @@ export default function ProductListing() {
         category={category}
         minPrice={minPriceInput}
         maxPrice={maxPriceInput}
+        minPriceError={minPriceResult.error}
+        maxPriceError={maxPriceResult.error}
         sort={sort}
         hasActiveFilters={hasActiveFilters}
         onSearchChange={setSearch}

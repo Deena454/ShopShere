@@ -17,7 +17,7 @@ export type Product = {
   price: number;
   imageUrl: string;
   imageAlt: string;
-  stockQuantity: number;
+  stockQuantity?: number | null;
   description: string;
 };
 
