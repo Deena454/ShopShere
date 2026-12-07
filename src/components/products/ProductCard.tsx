@@ -4,9 +4,13 @@ import type { Product } from "@/types/product";
 
 type ProductCardProps = {
   product: Product;
+  eager?: boolean;
 };
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({
+  product,
+  eager = false,
+}: ProductCardProps) {
   const inStock = product.stockQuantity > 0;
 
   return (
@@ -21,6 +25,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             src={product.imageUrl}
             alt={product.imageAlt}
             fill
+            loading={eager ? "eager" : "lazy"}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           />

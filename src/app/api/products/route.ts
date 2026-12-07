@@ -72,12 +72,16 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  const category = PRODUCT_CATEGORIES.find((item) => item === categoryParam);
+  const sort: ProductSort | undefined = isProductSort(sortParam)
+    ? sortParam
+    : undefined;
   const filters: ProductFilters = {
     search: params.get("search") ?? undefined,
-    category: categoryParam || undefined,
+    category,
     minPrice,
     maxPrice,
-    sort: sortParam || undefined,
+    sort,
   };
 
   return NextResponse.json(listProducts(filters), {
